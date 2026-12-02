@@ -267,15 +267,9 @@ header p{font-size:15px}
 </section>
 
 <section class="reflect" aria-labelledby="h-ref">
-  <h2 id="h-ref">睇完數字，問自己五條問題</h2>
+  <h2 id="h-ref">睇完數字，問自己六條問題</h2>
   <p class="lead">知道自己每月使幾多，先可以更加 manage 錢。固定開支之外，你有冇為自己將來打算？</p>
   <div id="refl"></div>
-</section>
-
-<section class="reflect" aria-labelledby="h-st">
-  <h2 id="h-st">底氣壓力測試（3 條，淨係俾你自己睇）</h2>
-  <p class="lead">除咗數字，仲有三個位好易被忽略。揀最貼近你嘅答案就得。</p>
-  <div id="stress"></div>
 </section>
 
 <section class="profile">
@@ -476,30 +470,13 @@ const CONTACT={ig:"wenwenn57",wa:""};  /* Wendy: put your IG handle (no @) and W
 const val=(k,label)=>{const i=PARTS[k].findIndex(e=>e[0]===label);return i<0?0:num(inputs[k][i].value)};
 const LV=[["做到咗","ok","#0E7C6B"],["想加強","mid","#C98A12"],["未有","no","#D6457A"]];
 const REFL=[
-  {t:"固定開支之外，有冇為自己將來打算？",short:"為自己將來打算",e:"🌱",q:"有冇專登留一筆，俾 10 年、20 年後嘅自己？例如應急錢、置業、人生下一步。",auto:()=>val("future","儲蓄")+val("future","投資")>0},
+  {t:"固定開支之外，有冇為自己將來打算？",short:"將來同應急預備",e:"🌱",q:"有冇專登留一筆：應急錢夠唔夠頂 6 個月基本開支？仲有冇為置業、人生下一步預留？",auto:()=>val("future","儲蓄")+val("future","投資")>0},
   {t:"有冇投資自己？",short:"投資自己",e:"🧠",q:"加埋學新技能：課程、書、新技能，你而家每月有冇投入？",auto:()=>val("future","學習")>0},
   {t:"有冇做好退休準備？",short:"退休準備",e:"🌴",q:"到你唔再出糧嗰日，有冇穩定收入？強積金、年金、被動收入，你有冇計過退休後每月要使幾多？",auto:null},
   {t:"你係先儲後使，定係使剩先儲？",short:"先儲後使",e:"🪙",opts:[["先儲後使","ok"],["使剩先儲","mid"],["冇儲","no"]],q:"出糧嗰日，你係先將一筆儲起，定係使完先睇剩幾多？",auto:null},
-  {t:"有冇幫自己同家人買好保險？",short:"自己同家人嘅保險",e:"🛡️",q:"醫療、危疾、人壽，保障夠唔夠？家人有冇份？",auto:()=>val("need","個人保險")+val("need","家人保險")>0}
+  {t:"有冇幫自己同家人買好保險？",short:"自己同家人嘅保險",e:"🛡️",opts:[["夠","ok"],["唔肯定","mid"],["未有","no"]],q:"醫療、危疾、人壽保障夠唔夠？私院大手術夠唔夠賠？家人有冇份？",auto:()=>val("need","個人保險")+val("need","家人保險")>0?null:false},
+  {t:"過去 2 年有冇做過 Body Check？",short:"體檢",e:"🩺",opts:[["冇紅字","ok"],["好耐冇驗","mid"],["有紅字","no"]],q:"有冇出現過「紅字／結節／指標偏高」？定期檢查，先可以及早安排。",auto:null}
 ];
-const SQS=[
-  {t:"緊急預備金夠唔夠頂 6 個月基本開支？",short:"緊急預備金",opts:[["夠","ok"],["唔夠","no"],["唔清楚","mid"]],bad:[1,2]},
-  {t:"現有公司／個人醫療保單，知唔知私院大手術夠唔夠賠？",short:"醫療保單",opts:[["知","ok"],["唔清楚","no"]],bad:[1]},
-  {t:"過去 2 年做過 Body Check，有冇出現過「紅字／結節／指標偏高」？",short:"體檢",opts:[["冇","ok"],["有","no"],["好耐冇驗","mid"]],bad:[1,2]}
-];
-const SQ=SQS.map(()=>null),sqBtns=[];
-SQS.forEach((q,i)=>{
-  const c=document.createElement("div");c.className="rcard";
-  c.innerHTML='<b></b><div class="pills" role="group" style="margin-top:8px"></div>';
-  c.querySelector("b").textContent="🧪 "+(i+1)+". "+q.t;
-  sqBtns[i]=q.opts.map(([name,cls],j)=>{
-    const b=document.createElement("button");b.type="button";b.className="pill "+cls;b.textContent=name;b.setAttribute("aria-pressed","false");
-    b.onclick=()=>{SQ[i]=j;paintSq();calc()};
-    c.querySelector(".pills").appendChild(b);return b;
-  });
-  $("stress").appendChild(c);
-});
-function paintSq(){sqBtns.forEach((bs,i)=>bs.forEach((b,j)=>b.setAttribute("aria-pressed",String(SQ[i]===j))))}
 const prof=()=>{const a=parseInt($("page").value,10);return {name:$("pname").value.trim(),age:isFinite(a)?a:0,job:$("pjob").value.trim()}};
 function profOK(){
   const f=prof(),bad={pname:!f.name,page:!(f.age>=10&&f.age<=100),pjob:!f.job};
@@ -524,7 +501,7 @@ REFL.forEach((r,i)=>{
   $("refl").appendChild(c);
 });
 function paintRefl(){pillBtns.forEach((bs,i)=>bs.forEach((b,j)=>b.setAttribute("aria-pressed",String(STATE[i]===j))))}
-function resetRefl(){touched.fill(false);STATE.fill(null);paintRefl();SQ.fill(null);paintSq()}
+function resetRefl(){touched.fill(false);STATE.fill(null);paintRefl()}
 function pct(a,b){return b?Math.round(a/b*100):0}
 
 const GAPTIP=[
@@ -532,7 +509,8 @@ const GAPTIP=[
   "投資自己、學新技能，係回報最高嘅資產。",
   "計下退休後每月要使幾多，強積金之外，仲要有自己嘅收入來源。",
   "出糧第一件事，係先將一筆儲起，而唔係使剩先儲。",
-  "醫療、危疾、人壽，自己同家人都要有足夠保障。"
+  "醫療、危疾、人壽，自己同家人都要有足夠保障。",
+  "定期做 Body Check，及早發現、及早跟進，亦有助日後投保。"
 ];
 function analyse(s,inc){
   const fp=pct(s.future,s.total),np=pct(s.need,s.total),wp=pct(s.want,s.total);
@@ -542,10 +520,10 @@ function analyse(s,inc){
   if(val("need","個人保險")<=0)warns.push({t:"自己冇保險保障",d:"你填咗個人保險係 $0。如果真係冇，一旦病倒或者意外，醫療開支同收入中斷，全部要你自己扛。"});
   if(val("need","家人保險")<=0)warns.push({t:"家人冇保險保障",d:"你填咗家人保險係 $0。如果有家人要照顧或者依賴你，一旦有事，成個家庭都會受影響。"});
   if(val("future","儲蓄")+val("future","投資")<=0||STATE[2]===2)warns.push({t:"冇為退休儲蓄投資",d:"你冇為將來嘅退休儲蓄或者投資。如果冇其他退休安排，到時就可能冇足夠底氣。"});
-  if(SQ[0]!==null&&SQS[0].bad.includes(SQ[0]))warns.push({t:"緊急預備金未必夠",d:"緊急預備金頂唔到 6 個月基本開支，一旦收入中斷，會好被動。"});
-  if(SQ[1]!==null&&SQS[1].bad.includes(SQ[1]))warns.push({t:"醫療保單有盲點",d:"唔清楚私院大手術夠唔夠賠，有事發生先發現唔夠，就太遲。值得盡早睇清楚。"});
-  if(SQ[2]===1)warns.push({t:"體檢有紅字",d:"值得盡早跟進，亦可能影響日後投保，愈早處理愈有選擇。"});
-  else if(SQ[2]===2)warns.push({t:"好耐冇做體檢",d:"值得盡早做一次檢查，亦可能影響日後投保。"});
+  if(touched[0]&&STATE[0]!==0&&STATE[0]!==null)warns.push({t:"緊急預備金未必夠",d:"緊急預備金頂唔到 6 個月基本開支，一旦收入中斷，會好被動。"});
+  if(STATE[4]===1)warns.push({t:"醫療保單有盲點",d:"唔肯定私院大手術夠唔夠賠，有事發生先發現唔夠，就太遲。值得盡早睇清楚。"});
+  if(STATE[5]===2)warns.push({t:"體檢有紅字",d:"值得盡早跟進，亦可能影響日後投保，愈早處理愈有選擇。"});
+  else if(STATE[5]===1)warns.push({t:"好耐冇做體檢",d:"值得盡早做一次檢查，亦可能影響日後投保。"});
   const sc=warns.length?Math.min(score,87):score;
   let verdict,sub;
   if(sc>=90){verdict="底氣十足";sub="每個方面你都顧到，你已經行喺好多人前面。繼續保持，定期檢視就得。"}
@@ -583,7 +561,7 @@ function love(A,pf){
   return '<div class="love"><h4>💌 俾'+(n||"你")+'</h4>'+ps.map(x=>"<p>"+x+"</p>").join("")+'<p class="lc">你已經好叻，繼續行，我哋一齊活得更有底氣 💪</p></div>';
 }
 function renderSummary(s,inc){
-  REFL.forEach((r,i)=>{if(!touched[i]){STATE[i]=(r.auto&&s.total>0)?(r.auto()?0:2):null}});
+  REFL.forEach((r,i)=>{if(!touched[i]){if(r.auto&&s.total>0){const a=r.auto();STATE[i]=a===null?null:(a?0:2)}else STATE[i]=null}});
   paintRefl();
   const box=$("sumtxt");
   if(!s.total){box.innerHTML='<p class="empty">填完上面嘅開支，你嘅 Summary 就會喺度出現。</p>';return}
@@ -671,13 +649,13 @@ async function makeCard(){
   else{c.font="400 27px "+SANS;c.fillStyle=K.onPanel;yy=wrapText(c,A.gapTxt?"最急要補："+A.gapTxt:"最叻："+A.strongTxt,400,yy+56,560,38)}
   c.fillStyle=K.gold;c.font="700 27px "+SANS;
   wrapText(c,"今個月做："+A.next,400,yy+52,560,38);
-  c.fillStyle=INK;c.font="900 44px "+SERIF;c.fillText("理財反思五問",80,1252);
+  c.fillStyle=INK;c.font="900 44px "+SERIF;c.fillText("理財反思六問",80,1252);
   REFL.forEach((r,i)=>{
-    const y=1276+i*80,st=STATE[i],col=st==null?K.muted:LV[st][2],lab=st==null?"未揀":(r.opts||LV)[st][0];
-    c.fillStyle=K.card;rr(c,80,y,920,66,20);c.fill();
-    c.fillStyle=INK;c.font="500 30px "+SANS;c.fillText(r.e+" "+(i+1)+". "+r.short,108,y+43);
-    const bw=170;c.fillStyle=col;rr(c,1000-bw-12,y+9,bw,48,24);c.fill();
-    c.fillStyle="#FFFFFF";c.font="700 26px "+SANS;c.textAlign="center";c.fillText(lab,1000-bw/2-12,y+42);c.textAlign="left";
+    const y=1276+i*68,st=STATE[i],col=st==null?K.muted:LV[st][2],lab=st==null?"未揀":(r.opts||LV)[st][0];
+    c.fillStyle=K.card;rr(c,80,y,920,58,18);c.fill();
+    c.fillStyle=INK;c.font="500 30px "+SANS;c.fillText(r.e+" "+(i+1)+". "+r.short,108,y+39);
+    const bw=170;c.fillStyle=col;rr(c,1000-bw-12,y+5,bw,48,24);c.fill();
+    c.fillStyle="#FFFFFF";c.font="700 26px "+SANS;c.textAlign="center";c.fillText(lab,1000-bw/2-12,y+38);c.textAlign="left";
   });
   const g2=c.createLinearGradient(80,1690,1000,1840);g2.addColorStop(0,K.panel1);g2.addColorStop(1,K.panel2);
   c.fillStyle=g2;rr(c,80,1690,920,150,30);c.fill();
