@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>底氣預算表</title>
+<title>現金流表</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700;900&family=Noto+Serif+HK:wght@600;900&display=swap" rel="stylesheet">
@@ -135,6 +135,10 @@ header p{font-size:15px}
 .reflect,.sumcard{margin-top:20px;background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:20px 18px}
 .reflect h2,.sumcard h2,.cta h2{font-family:var(--serif);font-size:21px;margin:0 0 6px;text-wrap:balance}
 .lead{margin:0 0 14px;color:var(--muted);font-size:14px}
+.wnote{margin-top:20px;background:#FFF6DF;color:#2A2110;border:1px dashed #B8832A;border-radius:18px;padding:16px 18px}
+.wnote b{display:block;font-size:16px;margin-bottom:6px}
+.wnote p{margin:0 0 8px;font-size:14px;line-height:1.7}
+.wnote span{font-size:13px;color:#6B5320}
 .rcard{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;background:var(--bg)}
 .rcard b{display:block;font-size:16px}
 .rcard p{margin:2px 0 10px;color:var(--muted);font-size:13px}
@@ -224,9 +228,9 @@ header p{font-size:15px}
 <body>
 <div class="wrap">
 <header>
-  <span class="tag">底氣預算表</span>
+  <span class="tag">現金流表</span>
   <h1>每個月，你<em>真正</em>使幾多？</h1>
-  <p>將每月開支分成「必需」「非必需」同「Future」三個 Part，逐筆填，總數同比例自動幫你計好。</p>
+  <p>呢份現金流表，其實就係你嘅底氣預算表：將每月開支分成「必需」「非必需」「Future」三個 Part，睇清楚啲錢係邊儲到底氣。</p>
   <div class="tools">
     <button class="ghost" id="ex" type="button">睇 Wendy 嘅例子</button>
     <button class="ghost" id="clr" type="button">清空重填</button>
@@ -268,6 +272,12 @@ header p{font-size:15px}
   <div id="refl"></div>
 </section>
 
+<section class="reflect" aria-labelledby="h-st">
+  <h2 id="h-st">底氣壓力測試（3 條，淨係俾你自己睇）</h2>
+  <p class="lead">除咗數字，仲有三個位好易被忽略。揀最貼近你嘅答案就得。</p>
+  <div id="stress"></div>
+</section>
+
 <section class="profile">
     <h2>最後，講下你自己</h2>
     <p>填好之後，名同資料會出現喺你嘅 Summary 同下載圖上。收入唔填都得。</p>
@@ -290,6 +300,12 @@ header p{font-size:15px}
   <button class="primary" id="dl" type="button">下載我嘅 Summary 圖</button>
   <div class="msg" id="dmsg" role="status"></div>
   <img id="prev" alt="你嘅理財 Summary 圖" hidden>
+</section>
+
+<section class="wnote" aria-label="Wendy 溫馨備註">
+  <b>💌 清醒軍師溫馨備註</b>
+  <p>呢份表係我自己用咗好多年整理現金流嘅版本，純分享無附帶推銷。如果你填完發現第 2 格「現有保單盲點」或「體檢紅字」唔知點處理，又懶得自己研究條款，每星期我有留 3-5 個 20 分鐘免費線上快檢位（明文唔會推新單，只幫你睇清有冇伏），有需要隨時喺 IG 搵我。</p>
+  <span>— Wendy ｜ IG @wenwenn57　🏐 排球人說保險</span>
 </section>
 
 <section class="about" aria-labelledby="ha">
@@ -466,6 +482,24 @@ const REFL=[
   {t:"你係先儲後使，定係使剩先儲？",short:"先儲後使",e:"🪙",opts:[["先儲後使","ok"],["使剩先儲","mid"],["冇儲","no"]],q:"出糧嗰日，你係先將一筆儲起，定係使完先睇剩幾多？",auto:null},
   {t:"有冇幫自己同家人買好保險？",short:"自己同家人嘅保險",e:"🛡️",q:"醫療、危疾、人壽，保障夠唔夠？家人有冇份？",auto:()=>val("need","個人保險")+val("need","家人保險")>0}
 ];
+const SQS=[
+  {t:"緊急預備金夠唔夠頂 6 個月基本開支？",short:"緊急預備金",opts:[["夠","ok"],["唔夠","no"],["唔清楚","mid"]],bad:[1,2]},
+  {t:"現有公司／個人醫療保單，知唔知私院大手術夠唔夠賠？",short:"醫療保單",opts:[["知","ok"],["唔清楚","no"]],bad:[1]},
+  {t:"過去 2 年做過 Body Check，有冇出現過「紅字／結節／指標偏高」？",short:"體檢",opts:[["冇","ok"],["有","no"],["好耐冇驗","mid"]],bad:[1,2]}
+];
+const SQ=SQS.map(()=>null),sqBtns=[];
+SQS.forEach((q,i)=>{
+  const c=document.createElement("div");c.className="rcard";
+  c.innerHTML='<b></b><div class="pills" role="group" style="margin-top:8px"></div>';
+  c.querySelector("b").textContent="🧪 "+(i+1)+". "+q.t;
+  sqBtns[i]=q.opts.map(([name,cls],j)=>{
+    const b=document.createElement("button");b.type="button";b.className="pill "+cls;b.textContent=name;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{SQ[i]=j;paintSq();calc()};
+    c.querySelector(".pills").appendChild(b);return b;
+  });
+  $("stress").appendChild(c);
+});
+function paintSq(){sqBtns.forEach((bs,i)=>bs.forEach((b,j)=>b.setAttribute("aria-pressed",String(SQ[i]===j))))}
 const prof=()=>{const a=parseInt($("page").value,10);return {name:$("pname").value.trim(),age:isFinite(a)?a:0,job:$("pjob").value.trim()}};
 function profOK(){
   const f=prof(),bad={pname:!f.name,page:!(f.age>=10&&f.age<=100),pjob:!f.job};
@@ -490,7 +524,7 @@ REFL.forEach((r,i)=>{
   $("refl").appendChild(c);
 });
 function paintRefl(){pillBtns.forEach((bs,i)=>bs.forEach((b,j)=>b.setAttribute("aria-pressed",String(STATE[i]===j))))}
-function resetRefl(){touched.fill(false);STATE.fill(null);paintRefl()}
+function resetRefl(){touched.fill(false);STATE.fill(null);paintRefl();SQ.fill(null);paintSq()}
 function pct(a,b){return b?Math.round(a/b*100):0}
 
 const GAPTIP=[
@@ -508,6 +542,10 @@ function analyse(s,inc){
   if(val("need","個人保險")<=0)warns.push({t:"自己冇保險保障",d:"你填咗個人保險係 $0。如果真係冇，一旦病倒或者意外，醫療開支同收入中斷，全部要你自己扛。"});
   if(val("need","家人保險")<=0)warns.push({t:"家人冇保險保障",d:"你填咗家人保險係 $0。如果有家人要照顧或者依賴你，一旦有事，成個家庭都會受影響。"});
   if(val("future","儲蓄")+val("future","投資")<=0||STATE[2]===2)warns.push({t:"冇為退休儲蓄投資",d:"你冇為將來嘅退休儲蓄或者投資。如果冇其他退休安排，到時就可能冇足夠底氣。"});
+  if(SQ[0]!==null&&SQS[0].bad.includes(SQ[0]))warns.push({t:"緊急預備金未必夠",d:"緊急預備金頂唔到 6 個月基本開支，一旦收入中斷，會好被動。"});
+  if(SQ[1]!==null&&SQS[1].bad.includes(SQ[1]))warns.push({t:"醫療保單有盲點",d:"唔清楚私院大手術夠唔夠賠，有事發生先發現唔夠，就太遲。值得盡早睇清楚。"});
+  if(SQ[2]===1)warns.push({t:"體檢有紅字",d:"值得盡早跟進，亦可能影響日後投保，愈早處理愈有選擇。"});
+  else if(SQ[2]===2)warns.push({t:"好耐冇做體檢",d:"值得盡早做一次檢查，亦可能影響日後投保。"});
   const sc=warns.length?Math.min(score,87):score;
   let verdict,sub;
   if(sc>=90){verdict="底氣十足";sub="每個方面你都顧到，你已經行喺好多人前面。繼續保持，定期檢視就得。"}
@@ -604,7 +642,7 @@ async function makeCard(){
   });
   c.textBaseline="alphabetic";
   c.fillStyle=K.futureBg;rr(c,80,90,230,56,28);c.fill();
-  c.fillStyle=K.future;c.font="700 28px "+SANS;c.fillText("底氣預算表",108,128);
+  c.fillStyle=K.future;c.font="700 28px "+SANS;c.fillText("現金流表",108,128);
   c.fillStyle=INK;c.font="900 64px "+SERIF;c.fillText("我嘅每月理財 Summary",80,236);
   const pf=prof(),d=new Date(),who=[pf.name,pf.age?pf.age+"歲":"",pf.job].filter(Boolean).join(" · ");
   c.fillStyle=INK;c.font="700 32px "+SANS;c.fillText(who,80,292);
@@ -629,7 +667,7 @@ async function makeCard(){
   c.globalAlpha=.75;c.font="500 26px "+SANS;c.fillText("/100 底氣指數",240,vy+206);c.globalAlpha=1;c.textAlign="left";
   c.fillStyle=K.onPanel;c.font="900 40px "+SERIF;
   let yy=wrapText(c,A.verdict,400,vy+78,560,52);
-  if(A.warns.length){c.fillStyle=K.hot;c.font="700 27px "+SANS;yy=wrapText(c,"⚠️ 警號："+A.warns.map(w=>w.t).join("、"),400,yy+56,560,38)}
+  if(A.warns.length){c.fillStyle=K.hot;c.font="700 27px "+SANS;yy=wrapText(c,"⚠️ 警號："+A.warns.slice(0,3).map(w=>w.t).join("、")+(A.warns.length>3?" 等 "+A.warns.length+" 項":""),400,yy+56,560,38)}
   else{c.font="400 27px "+SANS;c.fillStyle=K.onPanel;yy=wrapText(c,A.gapTxt?"最急要補："+A.gapTxt:"最叻："+A.strongTxt,400,yy+56,560,38)}
   c.fillStyle=K.gold;c.font="700 27px "+SANS;
   wrapText(c,"今個月做："+A.next,400,yy+52,560,38);
@@ -645,7 +683,7 @@ async function makeCard(){
   c.fillStyle=g2;rr(c,80,1690,920,150,30);c.fill();
   c.fillStyle=K.onPanel;c.font="900 42px "+SERIF;c.fillText("活得更有底氣",116,1752);
   c.font="400 28px "+SANS;
-  wrapText(c,"有需要歡迎 DM Wendy ✨ Follow IG"+(CONTACT.ig?" @"+CONTACT.ig:"")+" 睇更多理財保險知識。",116,1800,820,38);
+  wrapText(c,"有需要歡迎 DM Wendy ✨ Follow IG"+(CONTACT.ig?" @"+CONTACT.ig:""),116,1800,820,38);
   c.fillStyle=MUT;c.font="400 22px "+SANS;c.fillText("只供個人理財參考，唔構成任何保險或投資建議。",80,1885);
   return new Promise(res=>cv.toBlob(res,"image/png"));
 }
